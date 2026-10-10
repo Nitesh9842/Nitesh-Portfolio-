@@ -36,16 +36,16 @@ document.addEventListener('DOMContentLoaded', function() {
         animateCursor();
 
         // Cursor hover effects
-        const interactiveElements = document.querySelectorAll('a, button, .project-card, .skill-item, .contact-item');
+        const interactiveElements = document.querySelectorAll('a, button, .project-card, .skill-group, .contact-item');
         interactiveElements.forEach(element => {
             element.addEventListener('mouseenter', () => {
-                cursor.style.transform = 'scale(1.5)';
-                cursorFollower.style.transform = 'scale(0.5)';
+                cursor.style.transform = 'translate(-50%, -50%) scale(2.2)';
+                cursorFollower.style.transform = 'translate(-50%, -50%) scale(1.5)';
             });
             
             element.addEventListener('mouseleave', () => {
-                cursor.style.transform = 'scale(1)';
-                cursorFollower.style.transform = 'scale(1)';
+                cursor.style.transform = 'translate(-50%, -50%) scale(1)';
+                cursorFollower.style.transform = 'translate(-50%, -50%) scale(1)';
             });
         });
     }
@@ -179,34 +179,13 @@ document.addEventListener('DOMContentLoaded', function() {
             if (entry.isIntersecting) {
                 entry.target.classList.add('animate');
                 
-                // Special handling for skills animation
-                if (entry.target.classList.contains('skill-item')) {
-                    animateSkillBar(entry.target);
-                }
-                
-                // Special handling for soft skills
-                if (entry.target.classList.contains('soft-skill-card')) {
-                    setTimeout(() => {
-                        entry.target.classList.add('animate');
-                    }, Math.random() * 500);
-                }
             }
         });
     }, observerOptions);
 
     // Observe elements for animation
-    const animateElements = document.querySelectorAll('.fade-in, .slide-in-left, .slide-in-right, .skill-item, .soft-skill-card, .project-card');
+    const animateElements = document.querySelectorAll('.fade-in, .slide-in-left, .slide-in-right, .skill-group, .skills-focus, .project-card');
     animateElements.forEach(el => observer.observe(el));
-
-    // Skill Bar Animation
-    function animateSkillBar(skillItem) {
-        const skillLevel = skillItem.dataset.skill;
-        const progressBar = skillItem.querySelector('.skill-progress');
-        
-        setTimeout(() => {
-            progressBar.style.width = skillLevel + '%';
-        }, 500);
-    }
 
     // Parallax Effect for Hero Section
     window.addEventListener('scroll', () => {
@@ -218,143 +197,6 @@ document.addEventListener('DOMContentLoaded', function() {
             const yPos = -(scrolled * speed);
             element.style.transform = `translateY(${yPos}px)`;
         });
-    });
-
-    // Contact Form Handling - FIXED
-    const contactForm = document.getElementById('contactForm');
-    const formInputs = contactForm.querySelectorAll('input, textarea');
-    const formStatus = document.querySelector('.form-status');
-
-    // Real-time form validation - FIXED
-    formInputs.forEach(input => {
-        input.addEventListener('blur', () => validateField(input));
-        input.addEventListener('input', () => clearError(input));
-    });
-
-    function validateField(field) {
-        const errorElement = field.parentNode.querySelector('.error-message');
-        if (!errorElement) return true;
-        
-        let isValid = true;
-
-        // Clear previous errors
-        errorElement.style.display = 'none';
-        errorElement.textContent = '';
-        field.style.borderColor = 'rgba(255, 255, 255, 0.2)';
-
-        // Validation rules
-        if (field.hasAttribute('required') && !field.value.trim()) {
-            showError(field, 'This field is required');
-            isValid = false;
-        } else if (field.type === 'email' && field.value.trim()) {
-            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            if (!emailRegex.test(field.value)) {
-                showError(field, 'Please enter a valid email address');
-                isValid = false;
-            }
-        } else if (field.name === 'name' && field.value.trim() && field.value.trim().length < 2) {
-            showError(field, 'Name must be at least 2 characters long');
-            isValid = false;
-        } else if (field.name === 'message' && field.value.trim() && field.value.trim().length < 10) {
-            showError(field, 'Message must be at least 10 characters long');
-            isValid = false;
-        }
-
-        return isValid;
-    }
-
-    function showError(field, message) {
-        const errorElement = field.parentNode.querySelector('.error-message');
-        if (errorElement) {
-            errorElement.textContent = message;
-            errorElement.style.display = 'block';
-            field.style.borderColor = '#ff4757';
-        }
-    }
-
-    function clearError(field) {
-        const errorElement = field.parentNode.querySelector('.error-message');
-        if (errorElement) {
-            errorElement.style.display = 'none';
-            errorElement.textContent = '';
-            field.style.borderColor = 'rgba(255, 255, 255, 0.2)';
-        }
-    }
-
-    // Form submission - FIXED
-    contactForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-
-        // Validate all fields
-        let isFormValid = true;
-        formInputs.forEach(input => {
-            if (!validateField(input)) {
-                isFormValid = false;
-            }
-        });
-
-        if (!isFormValid) {
-            showFormStatus('Please correct the errors above', 'error');
-            return;
-        }
-
-        // Show loading state
-        const submitBtn = contactForm.querySelector('.submit-btn');
-        const originalText = submitBtn.innerHTML;
-        submitBtn.innerHTML = '<span>Sending...</span>';
-        submitBtn.disabled = true;
-
-        // Simulate form submission (replace with actual API call)
-        try {
-            await new Promise(resolve => setTimeout(resolve, 2000));
-            
-            // Success
-            showFormStatus('Message sent successfully! I\'ll get back to you soon.', 'success');
-            contactForm.reset();
-            
-            // Clear any existing errors
-            formInputs.forEach(input => clearError(input));
-            
-        } catch (error) {
-            // Error
-            showFormStatus('Failed to send message. Please try again later.', 'error');
-        } finally {
-            // Reset button
-            submitBtn.innerHTML = originalText;
-            submitBtn.disabled = false;
-        }
-    });
-
-    function showFormStatus(message, type) {
-        formStatus.textContent = message;
-        formStatus.className = `form-status ${type}`;
-        formStatus.style.display = 'block';
-        
-        // Hide status after 5 seconds
-        setTimeout(() => {
-            formStatus.textContent = '';
-            formStatus.className = 'form-status';
-            formStatus.style.display = 'none';
-        }, 5000);
-    }
-
-    // Submit button ripple effect
-    const submitBtn = document.querySelector('.submit-btn');
-    submitBtn.addEventListener('click', (e) => {
-        const ripple = submitBtn.querySelector('.button-ripple');
-        if (!ripple) return;
-        
-        const rect = submitBtn.getBoundingClientRect();
-        const size = Math.max(rect.width, rect.height);
-        const x = e.clientX - rect.left - size / 2;
-        const y = e.clientY - rect.top - size / 2;
-        
-        ripple.style.width = size + 'px';
-        ripple.style.height = size + 'px';
-        ripple.style.left = x + 'px';
-        ripple.style.top = y + 'px';
-        ripple.style.transform = 'scale(0)';
-        ripple.style.animation = 'ripple 0.6s linear';
     });
 
     // Project Cards Hover Effects
